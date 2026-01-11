@@ -1,7 +1,6 @@
 (ns thomascothran.laplace.distributions.uniform
-  (:require [thomascothran.laplace.distribution.proto :as proto])
-  (:import [java.time.temporal ChronoUnit]
-           [java.time LocalDate]))
+  (:require [thomascothran.laplace.distribution.proto :as proto]))
+ 
 
 (defn sampler
   [^Number a ^Number b]
@@ -9,10 +8,13 @@
     (+ a
        (rand-int (- (inc b) a)))))
 
-(comment
-  (->> (repeatedly (sampler 5 10))
-       (take 600)
-       set))
+(defn- ->quantile
+  [^Number a ^Number b ^Number q]
+  (+ a (* q (- b a))))
+
+(comment 
+  (= 4.0
+     (->quantile 2 10 0.25)))
 
 (defrecord UniformDistribution
            [^Number a ^Number b]
@@ -26,8 +28,13 @@
 
   proto/Sampleable
   (sample [_] (repeatedly
-               (sampler a b))))
+               (sampler a b)))
+  
+  proto/Quantile
+  (quantile [_ n]
+    (+ a
+       (* n
+          (->quantile a b n)))))
+    
 
-(comment
-  ())
-
+  

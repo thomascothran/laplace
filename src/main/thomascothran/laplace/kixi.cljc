@@ -1,15 +1,22 @@
 (ns thomascothran.laplace.kixi
-  (:require [kixi.stats.distribution :as dist]))
+  "Extend protocols to Kixi. CLJ/CLJS compatible"
+  (:require [thomascothran.laplace.distribution :as d]
+            [thomascothran.laplace.distribution.kixi]
+            [hyperfiddle.rcf :refer [tests]]
+            [kixi.stats.distribution :as dist]))
 
+;; TODO Remove this
 (defn quantiles
   [histogram & [{quantile-step :histogram/quantile-step
                  :or           {quantile-step 1}
                  :as           _opts}]]
   (->> (range 0 100 quantile-step)
-       (mapv #(dist/quantile histogram (/ % 100)))))
+       (mapv #(d/quantile histogram (/ % 100)))))
 
-(comment
-  (quantiles (dist/uniform {:a 0 :b 10})))
+(tests
+ "Quantiles function should work"
+ (count (quantiles (dist/uniform {:a 0 :b 10})))
+ := 100)
 
 (defn occurrences->categorical-dist
   "Turn a sequence of occurrences into a
@@ -26,7 +33,13 @@
                     {})
          (dist/categorical))))
 
-(comment
-  (->>  [20 30 40]
-        occurrences->categorical-dist
-        (dist/sample-summary 20)))
+(tests
+ "occurrences->categorical-dist"
+ (->> [20 30 40]
+      occurrences->categorical-dist
+      (dist/sample-summary 20)))
+  ;;:= {20 11, 30 4, 40 5}
+
+
+
+
